@@ -3,8 +3,14 @@
 A sum sits at the top of the sky and four answers fall as stars. Run under the right one
 and catch it.
 
-- **Moving:** the arrow keys, or A and D. On a phone, tap where you want to go. Holding
-  the down arrow, or S, hurries the stars for a player who already knows.
+- **Moving:** the arrow keys, or A and D, and the up arrow or W to jump for a star that
+  is still high. On a phone, tap where you want to go.
+- **For a player who already knows:** the space bar brings down the star above them, and
+  tapping a star runs under it and brings it down. Holding the down arrow, or S, hurries
+  every star. A star that was sent for only rushes while the player is under it, so it
+  never lands before they get there.
+- **Settings**, on every screen: stars that fall slow, normal or fast, kept on that
+  computer; how to play; and the way back to the arcade.
 - **A round** is ten questions and three hearts. A wrong catch costs a heart and the
   question goes on. Letting the right answer reach the ground costs one too.
 - **Four things to practice:** adding, subtracting, multiplying and dividing. Each starts small
@@ -32,6 +38,9 @@ tells every game to:
   there, on that computer or another.
 - **Stop** ends the session and goes back to "Who is playing?". So does half an hour with
   no key press, click or tap.
+- **It is light or dark with the rest of the arcade.** `jamma` puts the choice made on the
+  lobby's shelf on the page, and the style sheet follows it, or the device when nobody has
+  chosen. The sky itself stays night.
 
 Anywhere else there is no `/jamma.js`. The game then skips the menu and plays as before,
 with a basket doing the catching, nobody playing and nothing recorded.
@@ -47,6 +56,7 @@ reuses one and a new release reaches everyone the next time they open the game.
 | `site/js/round.js`     | The rules of a round: hearts, score, and when it is won or lost    |
 | `site/js/sky.js`       | What moves: the falling stars, the player, and what counts a catch |
 | `site/js/progress.js`  | Reading a save back                                                |
+| `site/js/settings.js`  | How fast the stars fall, as chosen on this computer                |
 | `site/js/main.js`      | The screens, and everything said to the arcade                     |
 
 ## Run it
@@ -62,5 +72,5 @@ Set the version in `site/js/version.js`, merge, then push the same tag. GitHub A
 checks the two match and publishes `ghcr.io/regal-beagle-dev/catch-the-answer:<tag>`.
 
 ```sh
-git tag v1.0.0 && git push origin v1.0.0
+git tag v1.1.0 && git push origin v1.1.0
 ```
