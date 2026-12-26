@@ -7,9 +7,9 @@
 
 export const SKILLS = [
   { skill: 'math.add', sign: '+', name: 'Adding' },
-  { skill: 'math.subtract', sign: '−', name: 'Taking away' },
-  { skill: 'math.multiply', sign: '×', name: 'Times' },
-  { skill: 'math.divide', sign: '÷', name: 'Sharing' },
+  { skill: 'math.subtract', sign: '−', name: 'Subtracting' },
+  { skill: 'math.multiply', sign: '×', name: 'Multiplying' },
+  { skill: 'math.divide', sign: '÷', name: 'Dividing' },
 ];
 
 export const signOf = (skill) => SKILLS.find((each) => each.skill === skill)?.sign;

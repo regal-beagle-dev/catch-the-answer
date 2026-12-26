@@ -11,10 +11,12 @@ const FIRST_TRY = 100;
 const LATER_TRY = 50;
 
 // Seconds an answer takes to fall. Slow enough at level 1 for a kid who is still counting
-// on their fingers, and never so fast that it can't be reached.
+// on their fingers, and never so fast that it can't be reached. A player can ask for the
+// whole game slower or faster: `timesAsLong` is how many times as long that makes it.
 const SLOWEST = 9;
 const FASTEST = 4;
-export const fallSeconds = (level) => Math.max(FASTEST, SLOWEST - (level - 1) * 0.75);
+export const fallSeconds = (level, timesAsLong = 1) =>
+  Math.max(FASTEST, SLOWEST - (level - 1) * 0.75) * timesAsLong;
 
 export const levelName = (level) => `level-${level}`;
 

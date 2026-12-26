@@ -1,4 +1,4 @@
-// What is read back from a save: the skill a player was practising, and the level they
+// What is read back from a save: the skill a player was practicing, and the level they
 // had reached.
 
 import { SKILLS } from './questions.js';

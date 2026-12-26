@@ -1,6 +1,7 @@
 import { readSave } from './progress.js';
 import { ask, SKILLS } from './questions.js';
 import { fallSeconds, HEARTS, levelName, QUESTIONS, Round } from './round.js';
+import { keepPace, PACES, pace, timesAsLong } from './settings.js';
 import { Sky } from './sky.js';
 import { VERSION } from './version.js';
 
@@ -10,6 +11,9 @@ const { jamma } = await import('/jamma.js').catch(() => ({}));
 
 const main = document.querySelector('main');
 const find = (selector) => main.querySelector(selector);
+
+// What winning a level gives a player for their avatar. The arcade shows the card.
+const PRIZE = 'eyes.star-glasses';
 
 // A moment to see the star burst before the next question falls.
 const BREATH_MS = 700;
@@ -64,7 +68,7 @@ function nextQuestion() {
   find('.question').textContent = `${asked.question} = ?`;
   // What is falling, left to right, for anything that can't see the canvas.
   find('.sky').dataset.falling = asked.choices.join(' ');
-  sky.drop(asked.choices, asked.correct, fallSeconds(level));
+  sky.drop(asked.choices, asked.correct, fallSeconds(level, timesAsLong(pace())));
   showCount();
 }
 
@@ -97,6 +101,9 @@ function carryOn(questionOver) {
 function finish() {
   const { outcome, score, stats } = round.result;
   run?.level(levelName(level), outcome === 'won' ? 'passed' : 'failed');
+  // Awarded before the finish, as the arcade asks: nothing is recorded on a run after it.
+  // An older jamma has no `award`, and the game plays on without it.
+  if (outcome === 'won') run?.award?.(PRIZE);
   run?.finish({ outcome, score, stats });
   run = undefined;
 
@@ -180,6 +187,31 @@ async function pictureOf(player) {
 }
 
 find('.other').addEventListener('click', pickSkill);
+
+// Settings: how fast the stars fall, how to play, and the way back to the arcade. The game
+// holds still while they are open.
+const settings = document.querySelector('.settings');
+settings.querySelector('.pace').append(
+  ...PACES.map(({ pace: each, name }) => {
+    const choice = document.createElement('label');
+    const radio = document.createElement('input');
+    radio.type = 'radio';
+    radio.name = 'pace';
+    radio.value = each;
+    radio.checked = each === pace();
+    radio.addEventListener('change', () => keepPace(each));
+    choice.append(radio, name);
+    return choice;
+  }),
+);
+find('.gear').addEventListener('click', () => {
+  sky.stop();
+  settings.showModal();
+});
+settings.querySelector('.done').addEventListener('click', () => settings.close());
+settings.addEventListener('close', () => {
+  if (main.dataset.screen === 'play') sky.start();
+});
 
 if (jamma) {
   find('.new').addEventListener('click', pickSkill);

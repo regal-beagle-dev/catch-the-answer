@@ -90,6 +90,11 @@ test('answers fall faster as the levels go up, but never too fast to reach', () 
   assert.equal(fallSeconds(50), 4);
 });
 
+test('a player can have the whole game slower or faster', () => {
+  assert.equal(fallSeconds(1, 1.4), 9 * 1.4);
+  assert.ok(fallSeconds(1, 0.65) < fallSeconds(1));
+});
+
 test('a level has a name the arcade keeps, and it never changes', () => {
   assert.equal(levelName(1), 'level-1');
   assert.equal(levelName(12), 'level-12');

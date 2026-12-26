@@ -1,5 +1,5 @@
-// The sky: the part of the game that moves. Answers fall as stars, the player runs along
-// the ground, and a star that touches the player is caught.
+// The sky: the part of the game that moves. Answers fall as stars, the player runs and
+// jumps along the ground, and a star that touches the player is caught.
 //
 // It knows nothing about questions or scores. It is told what to drop and which one is
 // right, and it says what was caught and when the right one reached the ground.
@@ -17,10 +17,15 @@ const HEAD_START = 86;
 const PLAYER_HEIGHT = 156;
 const PLAYER_WIDTH = PLAYER_HEIGHT * 0.75;
 const RUN_SPEED = 360;
-// A player who already knows the answer can hurry the stars down.
+const JUMP = 470;
+const PLAYER_GRAVITY = 1500;
+// A player who already knows the answer can hurry every star down, or bring down just the
+// one above them. A star that was sent for only rushes while the player is under it, so
+// it never lands before they get there.
 const HURRY = 3.5;
+const SENT_FOR = 7;
 // How near the middle of the player a star has to pass to be caught, and between which
-// heights: their head and shoulders, not their shoes.
+// heights: their head and shoulders, not their shoes. A jump lifts both.
 const REACH = 52;
 const CATCH_FROM = GROUND - PLAYER_HEIGHT + 6;
 const CATCH_TO = GROUND - 50;
@@ -43,6 +48,8 @@ export class Sky {
     this.stars = [];
     this.sparks = [];
     this.x = WIDTH / 2;
+    this.lift = 0;
+    this.rising = 0;
     this.keys = new Set();
     this.target = undefined;
     this.picture = undefined;
@@ -66,7 +73,7 @@ export class Sky {
       right: choice === correct,
       x: LANES[lane],
       y: -STAR - order[lane] * HEAD_START,
-      fading: 0,
+      sentFor: false,
     }));
   }
 
@@ -112,20 +119,46 @@ export class Sky {
     const reach = PLAYER_WIDTH / 2;
     this.x = Math.min(WIDTH - reach, Math.max(reach, this.x + heading * RUN_SPEED * seconds));
     this.shake = Math.max(0, this.shake - seconds);
+
+    if (this.lift > 0 || this.rising > 0) {
+      this.lift += this.rising * seconds;
+      this.rising -= PLAYER_GRAVITY * seconds;
+      if (this.lift <= 0) {
+        this.lift = 0;
+        this.rising = 0;
+      }
+    }
+  }
+
+  jump() {
+    if (this.lift === 0) this.rising = JUMP;
+  }
+
+  /** The star above the player comes down to them. */
+  sendFor(star = this.overhead()) {
+    if (star) star.sentFor = true;
+  }
+
+  overhead() {
+    return this.stars
+      .filter((star) => this.under(star))
+      .sort((a, b) => b.y - a.y)[0];
+  }
+
+  under(star) {
+    return Math.abs(star.x - this.x) < REACH;
   }
 
   fall(seconds) {
+    const hurried = this.keys.has('ArrowDown') || this.keys.has('s') ? HURRY : 1;
     for (const star of this.stars) {
-      if (star.fading > 0) {
-        star.fading -= seconds;
-        continue;
-      }
-      star.y += this.speed * seconds * (this.hurrying() ? HURRY : 1);
-      const inReach = Math.abs(star.x - this.x) < REACH;
-      if (inReach && star.y > CATCH_FROM && star.y < CATCH_TO) this.catch(star);
-      else if (star.y > GROUND - STAR / 2) this.land(star);
+      const under = this.under(star);
+      star.y += this.speed * seconds * (star.sentFor && under ? SENT_FOR : hurried);
+      if (under && star.y > CATCH_FROM - this.lift && star.y < CATCH_TO - this.lift) {
+        this.catch(star);
+      } else if (star.y > GROUND - STAR / 2) this.land(star);
     }
-    this.stars = this.stars.filter((star) => !star.gone && star.fading > -1);
+    this.stars = this.stars.filter((star) => !star.gone);
     for (const spark of this.sparks) {
       spark.x += spark.dx * seconds;
       spark.y += spark.dy * seconds;
@@ -133,10 +166,6 @@ export class Sky {
       spark.life -= seconds;
     }
     this.sparks = this.sparks.filter((spark) => spark.life > 0);
-  }
-
-  hurrying() {
-    return this.keys.has('ArrowDown') || this.keys.has('s');
   }
 
   catch(star) {
@@ -215,7 +244,13 @@ export class Sky {
     const { pen } = this;
     const wobble = this.shake > 0 ? Math.sin(this.shake * 60) * 6 : 0;
     const left = this.x - PLAYER_WIDTH / 2 + wobble;
-    const top = GROUND - PLAYER_HEIGHT;
+    const top = GROUND - this.lift - PLAYER_HEIGHT;
+    // A shadow that shrinks as they leave the ground.
+    pen.fillStyle = 'rgba(13, 16, 31, 0.3)';
+    pen.beginPath();
+    pen.ellipse(this.x, GROUND - 2, 40 - this.lift * 0.12, 8, 0, 0, Math.PI * 2);
+    pen.fill();
+
     if (this.picture) {
       pen.drawImage(this.picture, left, top, PLAYER_WIDTH, PLAYER_HEIGHT);
       return;
@@ -225,7 +260,7 @@ export class Sky {
     pen.strokeStyle = LINE;
     pen.lineWidth = 4;
     pen.beginPath();
-    pen.roundRect(this.x - 46 + wobble, GROUND - 70, 92, 62, [8, 8, 26, 26]);
+    pen.roundRect(this.x - 46 + wobble, GROUND - this.lift - 70, 92, 62, [8, 8, 26, 26]);
     pen.fill();
     pen.stroke();
   }
@@ -264,27 +299,41 @@ export class Sky {
 
   listen() {
     const key = (event) => (event.key.length === 1 ? event.key.toLowerCase() : event.key);
-    const steers = ['ArrowLeft', 'ArrowRight', 'ArrowDown', 'a', 'd', 's'];
+    const held = ['ArrowLeft', 'ArrowRight', 'ArrowDown', 'a', 'd', 's'];
     addEventListener('keydown', (event) => {
-      if (!this.running || !steers.includes(key(event))) return;
-      this.keys.add(key(event));
-      // The arrow keys would scroll the page under the game.
+      if (!this.running) return;
+      const pressed = key(event);
+      if (pressed === 'ArrowUp' || pressed === 'w') this.jump();
+      else if (pressed === ' ') this.sendFor();
+      else if (held.includes(pressed)) this.keys.add(pressed);
+      else return;
+      // The arrow keys and the space bar would scroll the page under the game.
       event.preventDefault();
     });
     addEventListener('keyup', (event) => this.keys.delete(key(event)));
     addEventListener('blur', () => this.keys.clear());
 
-    // A tap or a click says where to go, and holding it down leads the player along.
-    const walkTo = (event) => {
+    // A tap or a click on a star runs under it and brings it down. Anywhere else, it says
+    // where to go, and holding it down leads the player along.
+    const place = (event) => {
       const box = this.canvas.getBoundingClientRect();
-      this.target = ((event.clientX - box.left) / box.width) * WIDTH;
+      return {
+        x: ((event.clientX - box.left) / box.width) * WIDTH,
+        y: ((event.clientY - box.top) / box.height) * HEIGHT,
+      };
     };
     this.canvas.addEventListener('pointerdown', (event) => {
       this.canvas.setPointerCapture(event.pointerId);
-      walkTo(event);
+      const at = place(event);
+      // A finger is wider than a star's point, so near enough counts.
+      const tapped = this.stars.find((star) => Math.hypot(star.x - at.x, star.y - at.y) < STAR + 14);
+      if (tapped) {
+        this.target = tapped.x;
+        this.sendFor(tapped);
+      } else this.target = at.x;
     });
     this.canvas.addEventListener('pointermove', (event) => {
-      if (event.buttons > 0 || event.pointerType === 'touch') walkTo(event);
+      if (event.buttons > 0 || event.pointerType === 'touch') this.target = place(event).x;
     });
   }
 }
