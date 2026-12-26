@@ -7,7 +7,7 @@ and catch it.
   the down arrow, or S, hurries the stars for a player who already knows.
 - **A round** is ten questions and three hearts. A wrong catch costs a heart and the
   question goes on. Letting the right answer reach the ground costs one too.
-- **Four things to practise:** adding, taking away, times and sharing. Each starts small
+- **Four things to practice:** adding, subtracting, multiplying and dividing. Each starts small
   at level 1, and a won round opens the next level, where the numbers grow and the stars
   fall faster.
 - **The wrong answers are real mistakes:** one more or one less, the next number in the

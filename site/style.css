@@ -33,7 +33,7 @@ h1 { margin: 0; font-size: 2.25rem; line-height: 1.1; }
 h2 { margin: 0; font-size: 1.5rem; line-height: 1.2; }
 p { margin: 0; }
 
-/* One screen at a time: who is playing, start or continue, what to practise, the sky,
+/* One screen at a time: who is playing, start or continue, what to practice, the sky,
    then how it went. Until the script has chosen one, only the title shows. */
 main > section { display: none; gap: .75rem; }
 main[data-screen="menu"] > .menu,

@@ -52,7 +52,7 @@ test('every choice is a whole number that isn’t below zero, written as text', 
   });
 });
 
-test('a question says what it practises, in the arcade’s own words', () => {
+test('a question says what it practices, in the arcade’s own words', () => {
   everyQuestion(({ skill }, asked) => assert.equal(skill, asked));
   assert.deepEqual(
     SKILLS.map((each) => each.skill),
