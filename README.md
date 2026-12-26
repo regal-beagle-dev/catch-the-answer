@@ -34,6 +34,9 @@ tells every game to:
   every catch as a pick and a star that lands as time running out, then the level as passed
   or failed. It finishes `won` or `lost`, with the score and how many were right, wrong
   and missed.
+- **Winning a level awards the star glasses**, with `run.award`, before the run finishes.
+  The arcade shows the card, and the dressing room says where they are won, from
+  `arcade.json`.
 - **It saves when a round is won:** the skill and the next level. So "Continue" picks up
   there, on that computer or another.
 - **Stop** ends the session and goes back to "Who is playing?". So does half an hour with

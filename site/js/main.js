@@ -12,6 +12,9 @@ const { jamma } = await import('/jamma.js').catch(() => ({}));
 const main = document.querySelector('main');
 const find = (selector) => main.querySelector(selector);
 
+// What winning a level gives a player for their avatar. The arcade shows the card.
+const PRIZE = 'eyes.star-glasses';
+
 // A moment to see the star burst before the next question falls.
 const BREATH_MS = 700;
 
@@ -98,6 +101,9 @@ function carryOn(questionOver) {
 function finish() {
   const { outcome, score, stats } = round.result;
   run?.level(levelName(level), outcome === 'won' ? 'passed' : 'failed');
+  // Awarded before the finish, as the arcade asks: nothing is recorded on a run after it.
+  // An older jamma has no `award`, and the game plays on without it.
+  if (outcome === 'won') run?.award?.(PRIZE);
   run?.finish({ outcome, score, stats });
   run = undefined;
 

@@ -1,4 +1,5 @@
 {
   "title": "Catch the Answer",
-  "picture": "picture.svg"
+  "picture": "picture.svg",
+  "awards": [{ "item": "eyes.star-glasses", "for": "Win a level" }]
 }
