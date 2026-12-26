@@ -1,0 +1,8 @@
+{
+  "name": "catch-the-answer",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  }
+}
