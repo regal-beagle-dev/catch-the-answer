@@ -40,7 +40,7 @@
         <div><dt>Score</dt><dd class="score"></dd></div>
       </dl>
       <canvas class="sky" aria-label="Answers fall from the sky. Move under the right one to catch it."></canvas>
-      <p class="how">Move with the arrow keys, or tap where you want to go. Hold the down arrow to hurry the stars.</p>
+      <p class="how">Run with the arrow keys and jump with the up arrow. Press space to bring down the star above you, or tap a star.</p>
     </section>
 
     <section class="over">
@@ -50,7 +50,30 @@
       <button type="button" class="other quiet">Practice something else</button>
     </section>
 
-    <button type="button" class="stop quiet" hidden>Stop</button>
+    <div class="foot">
+      <button type="button" class="gear quiet">Settings</button>
+      <button type="button" class="stop quiet" hidden>Stop</button>
+    </div>
   </main>
+
+  <dialog class="settings" aria-labelledby="settings-title">
+    <h2 id="settings-title">Settings</h2>
+
+    <fieldset class="pace">
+      <legend>Stars fall</legend>
+    </fieldset>
+
+    <h3>How to play</h3>
+    <dl class="keys">
+      <div><dt>← → or A D</dt><dd>Run</dd></div>
+      <div><dt>↑ or W</dt><dd>Jump</dd></div>
+      <div><dt>Space</dt><dd>Bring down the star above you</dd></div>
+      <div><dt>↓ or S</dt><dd>Hurry every star</dd></div>
+      <div><dt>Tap a star</dt><dd>Run under it and bring it down</dd></div>
+    </dl>
+
+    <a class="quiet" href="/">Back to the arcade</a>
+    <button type="button" class="done">Done</button>
+  </dialog>
 </body>
 </html>

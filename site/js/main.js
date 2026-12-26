@@ -1,6 +1,7 @@
 import { readSave } from './progress.js';
 import { ask, SKILLS } from './questions.js';
 import { fallSeconds, HEARTS, levelName, QUESTIONS, Round } from './round.js';
+import { keepPace, PACES, pace, timesAsLong } from './settings.js';
 import { Sky } from './sky.js';
 import { VERSION } from './version.js';
 
@@ -64,7 +65,7 @@ function nextQuestion() {
   find('.question').textContent = `${asked.question} = ?`;
   // What is falling, left to right, for anything that can't see the canvas.
   find('.sky').dataset.falling = asked.choices.join(' ');
-  sky.drop(asked.choices, asked.correct, fallSeconds(level));
+  sky.drop(asked.choices, asked.correct, fallSeconds(level, timesAsLong(pace())));
   showCount();
 }
 
@@ -180,6 +181,31 @@ async function pictureOf(player) {
 }
 
 find('.other').addEventListener('click', pickSkill);
+
+// Settings: how fast the stars fall, how to play, and the way back to the arcade. The game
+// holds still while they are open.
+const settings = document.querySelector('.settings');
+settings.querySelector('.pace').append(
+  ...PACES.map(({ pace: each, name }) => {
+    const choice = document.createElement('label');
+    const radio = document.createElement('input');
+    radio.type = 'radio';
+    radio.name = 'pace';
+    radio.value = each;
+    radio.checked = each === pace();
+    radio.addEventListener('change', () => keepPace(each));
+    choice.append(radio, name);
+    return choice;
+  }),
+);
+find('.gear').addEventListener('click', () => {
+  sky.stop();
+  settings.showModal();
+});
+settings.querySelector('.done').addEventListener('click', () => settings.close());
+settings.addEventListener('close', () => {
+  if (main.dataset.screen === 'play') sky.start();
+});
 
 if (jamma) {
   find('.new').addEventListener('click', pickSkill);
