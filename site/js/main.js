@@ -1,0 +1,196 @@
+import { readSave } from './progress.js';
+import { ask, SKILLS } from './questions.js';
+import { fallSeconds, HEARTS, levelName, QUESTIONS, Round } from './round.js';
+import { Sky } from './sky.js';
+import { VERSION } from './version.js';
+
+// The arcade's script. Outside the arcade it isn't there, and the game plays on without it:
+// no menu, nobody playing, nothing recorded.
+const { jamma } = await import('/jamma.js').catch(() => ({}));
+
+const main = document.querySelector('main');
+const find = (selector) => main.querySelector(selector);
+
+// A moment to see the star burst before the next question falls.
+const BREATH_MS = 700;
+
+// One round is one run: it starts with its first question and ends with its last heart or
+// its tenth answer.
+let run;
+let round;
+let question;
+let asked;
+let skill;
+let level;
+let breath;
+
+const sky = new Sky(find('.sky'), {
+  caught(choice) {
+    question?.pick(choice);
+    if (choice === asked.correct) round.caughtRight();
+    else round.caughtWrong();
+    carryOn(choice === asked.correct);
+  },
+  fell() {
+    question?.timeUp();
+    round.letFall();
+    carryOn(true);
+  },
+});
+
+function show(screen) {
+  main.dataset.screen = screen;
+  if (screen === 'play') sky.start();
+  else {
+    sky.stop();
+    clearTimeout(breath);
+  }
+}
+
+function play(chosen, from) {
+  skill = chosen;
+  level = from;
+  round = new Round(level);
+  run = jamma?.start({ version: VERSION });
+  run?.level(levelName(level), 'started');
+  sky.clear();
+  show('play');
+  nextQuestion();
+}
+
+function nextQuestion() {
+  asked = ask(skill, level);
+  question = run?.ask(asked);
+  find('.question').textContent = `${asked.question} = ?`;
+  // What is falling, left to right, for anything that can't see the canvas.
+  find('.sky').dataset.falling = asked.choices.join(' ');
+  sky.drop(asked.choices, asked.correct, fallSeconds(level));
+  showCount();
+}
+
+function showCount() {
+  find('.hearts').replaceChildren(
+    ...Array.from({ length: HEARTS }, (_, at) => {
+      const heart = document.createElement('span');
+      heart.textContent = '♥';
+      heart.className = at < round.hearts ? '' : 'gone';
+      return heart;
+    }),
+  );
+  find('.hearts').setAttribute('aria-label', `${round.hearts} of ${HEARTS}`);
+  find('.number').textContent = `${round.number} of ${QUESTIONS}`;
+  find('.score').textContent = round.score;
+}
+
+// After a catch or a miss: the round ends, the next question falls, or, after a wrong
+// catch, the same question goes on.
+function carryOn(questionOver) {
+  showCount();
+  if (round.over) {
+    sky.clear();
+    breath = setTimeout(finish, BREATH_MS);
+  } else if (questionOver) {
+    breath = setTimeout(nextQuestion, BREATH_MS);
+  }
+}
+
+function finish() {
+  const { outcome, score, stats } = round.result;
+  run?.level(levelName(level), outcome === 'won' ? 'passed' : 'failed');
+  run?.finish({ outcome, score, stats });
+  run = undefined;
+
+  const won = outcome === 'won';
+  // The next level is where "Continue" picks up, on this computer or another.
+  if (won) jamma?.save({ skill, level: level + 1 });
+  find('.result').textContent = won ? `Level ${level} done!` : 'Out of hearts';
+  find('.tally').textContent = `${stats.right} of ${QUESTIONS} caught. Score ${score}.`;
+  find('.again').textContent = won ? `On to level ${level + 1}` : 'Try again';
+  find('.again').onclick = () => play(skill, won ? level + 1 : level);
+  show('over');
+}
+
+function pickSkill() {
+  find('.skills').replaceChildren(
+    ...SKILLS.map(({ skill: each, sign, name }) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      const mark = document.createElement('span');
+      mark.className = 'sign';
+      mark.textContent = sign;
+      mark.setAttribute('aria-hidden', 'true');
+      button.append(mark, name);
+      button.addEventListener('click', () => play(each, 1));
+      return button;
+    }),
+  );
+  show('pick');
+}
+
+// The main menu: who is playing?
+async function whoIsPlaying() {
+  run = undefined;
+  show('menu');
+
+  const players = await jamma.players();
+  find('.players').replaceChildren(
+    ...players.map((player) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      const drawn = jamma.avatar(player);
+      if (drawn) button.append(drawn);
+      button.append(player.nickname);
+      button.addEventListener('click', () => startOrContinue(player));
+      return button;
+    }),
+  );
+  // An arcade with no players yet can still be played. The lobby asks whose game it was.
+  find('.nobody').hidden = players.length > 0;
+  find('.just-play').hidden = players.length > 0;
+}
+
+// Then "start new", and "continue" when they have a save.
+async function startOrContinue(player) {
+  if (player) await jamma.pick(player.id);
+  sky.wear(await pictureOf(player));
+  const saved = readSave(await jamma.load());
+
+  find('.who').textContent = player ? `Playing as ${player.nickname}` : '';
+  find('.continue').hidden = !saved;
+  if (saved) {
+    const { name } = SKILLS.find((each) => each.skill === saved.skill);
+    find('.continue').textContent = `Continue: ${name}, level ${saved.level}`;
+    find('.continue').onclick = () => play(saved.skill, saved.level);
+  }
+  show('start');
+}
+
+// The arcade draws the player. The sky only needs the picture as an image.
+async function pictureOf(player) {
+  const address = await jamma.avatarUrl(player);
+  if (!address) return undefined;
+  const picture = new Image();
+  picture.src = address;
+  try {
+    await picture.decode();
+    return picture;
+  } catch {
+    return undefined;
+  }
+}
+
+find('.other').addEventListener('click', pickSkill);
+
+if (jamma) {
+  find('.new').addEventListener('click', pickSkill);
+  find('.just-play').addEventListener('click', () => startOrContinue(null));
+  find('.stop').hidden = false;
+  find('.stop').addEventListener('click', () => {
+    jamma.stop();
+    whoIsPlaying();
+  });
+  jamma.onIdle(whoIsPlaying);
+  whoIsPlaying();
+} else {
+  pickSkill();
+}

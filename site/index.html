@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10131f">
+  <title>Catch the Answer</title>
+  <link rel="icon" href="picture.svg">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <main>
+    <h1>Catch the Answer</h1>
+
+    <section class="menu">
+      <h2>Who is playing?</h2>
+      <div class="players"></div>
+      <p class="nobody" hidden>No players yet.</p>
+      <a class="quiet" href="/players">New player</a>
+      <button type="button" class="just-play quiet" hidden>Just play</button>
+    </section>
+
+    <section class="start">
+      <p class="who"></p>
+      <button type="button" class="continue" hidden></button>
+      <button type="button" class="new">Start new</button>
+    </section>
+
+    <section class="pick">
+      <h2>What do you want to practise?</h2>
+      <div class="skills"></div>
+    </section>
+
+    <section class="play">
+      <p class="question" role="status" aria-live="polite"></p>
+      <dl class="hud">
+        <div><dt>Hearts</dt><dd class="hearts"></dd></div>
+        <div><dt>Question</dt><dd class="number"></dd></div>
+        <div><dt>Score</dt><dd class="score"></dd></div>
+      </dl>
+      <canvas class="sky" aria-label="Answers fall from the sky. Move under the right one to catch it."></canvas>
+      <p class="how">Move with the arrow keys, or tap where you want to go. Hold the down arrow to hurry the stars.</p>
+    </section>
+
+    <section class="over">
+      <h2 class="result"></h2>
+      <p class="tally"></p>
+      <button type="button" class="again"></button>
+      <button type="button" class="other quiet">Practise something else</button>
+    </section>
+
+    <button type="button" class="stop quiet" hidden>Stop</button>
+  </main>
+</body>
+</html>

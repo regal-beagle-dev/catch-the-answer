@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1b2350"/>
+      <stop offset="1" stop-color="#3a4a96"/>
+    </linearGradient>
+  </defs>
+  <rect width="200" height="200" fill="url(#sky)"/>
+  <g fill="#f2f4fb" opacity="0.7">
+    <circle cx="24" cy="30" r="2"/><circle cx="170" cy="22" r="2.5"/><circle cx="150" cy="96" r="1.8"/>
+    <circle cx="36" cy="112" r="2"/><circle cx="96" cy="16" r="1.6"/>
+  </g>
+  <path d="M0 176 Q100 150 200 176 V200 H0 Z" fill="#1f7a5a"/>
+  <g stroke="#1d2136" stroke-width="4" stroke-linejoin="round" font-family="ui-rounded, system-ui, sans-serif" font-weight="800" text-anchor="middle">
+    <path d="M100 30 L115 66 L154 69 L124 94 L134 132 L100 111 L66 132 L76 94 L46 69 L85 66 Z" fill="#fcbf49"/>
+    <text x="100" y="97" font-size="30" fill="#1d2136" stroke="none">56</text>
+    <path d="M40 112 L47 128 L64 129 L51 140 L55 157 L40 148 L25 157 L29 140 L16 129 L33 128 Z" fill="#fcbf49" opacity="0.85"/>
+    <path d="M164 118 L170 132 L185 133 L174 143 L177 158 L164 150 L151 158 L154 143 L143 133 L158 132 Z" fill="#fcbf49" opacity="0.85"/>
+  </g>
+</svg>
