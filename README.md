@@ -11,6 +11,9 @@ and catch it.
   never lands before they get there.
 - **Settings**, on every screen: stars that fall slow, normal or fast, kept on that
   computer; how to play; and the way back to the arcade.
+- **A grown-up can choose the speed for everyone**, one thing to practice at a time, on
+  the arcade's page for grown-ups. Where they have, that is the speed, whatever a player
+  set, and Settings says so.
 - **A round** is ten questions and three hearts. A wrong catch costs a heart and the
   question goes on. Letting the right answer reach the ground costs one too.
 - **Four things to practice:** adding, subtracting, multiplying and dividing. Each starts small
@@ -41,6 +44,11 @@ tells every game to:
   there, on that computer or another.
 - **Stop** ends the session and goes back to "Who is playing?". So does half an hour with
   no key press, click or tap.
+- **It says what a grown-up can adjust**, in `arcade.json`: how fast the stars fall for
+  adding, subtracting, multiplying and dividing, each "player's choice" until someone
+  picks slow, normal or fast. It asks `jamma.settings()` as each round starts and never
+  waits for the answer, so a change is there from the next star. Settings links to
+  `/grown-ups#catch-the-answer`, the arcade's page for it.
 - **It is light or dark with the rest of the arcade.** `jamma` puts the choice made on the
   lobby's shelf on the page, and the style sheet follows it, or the device when nobody has
   chosen. The sky itself stays night.
@@ -59,7 +67,7 @@ reuses one and a new release reaches everyone the next time they open the game.
 | `site/js/round.js`     | The rules of a round: hearts, score, and when it is won or lost    |
 | `site/js/sky.js`       | What moves: the falling stars, the player, and what counts a catch |
 | `site/js/progress.js`  | Reading a save back                                                |
-| `site/js/settings.js`  | How fast the stars fall, as chosen on this computer                |
+| `site/js/settings.js`  | How fast the stars fall: a player's choice, or a grown-up's        |
 | `site/js/main.js`      | The screens, and everything said to the arcade                     |
 
 ## Run it
@@ -75,5 +83,5 @@ Set the version in `site/js/version.js`, merge, then push the same tag. GitHub A
 checks the two match and publishes `ghcr.io/regal-beagle-dev/catch-the-answer:<tag>`.
 
 ```sh
-git tag v1.1.0 && git push origin v1.1.0
+git tag v1.3.0 && git push origin v1.3.0
 ```

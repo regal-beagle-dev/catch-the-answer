@@ -1,7 +1,7 @@
 import { readSave } from './progress.js';
 import { ask, SKILLS } from './questions.js';
 import { fallSeconds, HEARTS, levelName, QUESTIONS, Round } from './round.js';
-import { keepPace, PACES, pace, timesAsLong } from './settings.js';
+import { isSet, keepPace, PACES, pace, paceFor, timesAsLong } from './settings.js';
 import { Sky } from './sky.js';
 import { VERSION } from './version.js';
 
@@ -27,6 +27,16 @@ let asked;
 let skill;
 let level;
 let breath;
+
+// What a grown-up has set for this game in the arcade: a pace for each thing to practice.
+// It is asked for again as each round starts, and never waited for: a round begins with
+// what is known, and the next star falls by the newest.
+let grownUps = {};
+function askTheGrownUps() {
+  jamma?.settings?.().then((set) => {
+    grownUps = set ?? {};
+  });
+}
 
 const sky = new Sky(find('.sky'), {
   caught(choice) {
@@ -55,6 +65,7 @@ function play(chosen, from) {
   skill = chosen;
   level = from;
   round = new Round(level);
+  askTheGrownUps();
   run = jamma?.start({ version: VERSION });
   run?.level(levelName(level), 'started');
   sky.clear();
@@ -68,7 +79,8 @@ function nextQuestion() {
   find('.question').textContent = `${asked.question} = ?`;
   // What is falling, left to right, for anything that can't see the canvas.
   find('.sky').dataset.falling = asked.choices.join(' ');
-  sky.drop(asked.choices, asked.correct, fallSeconds(level, timesAsLong(pace())));
+  const falls = timesAsLong(paceFor(skill, grownUps));
+  sky.drop(asked.choices, asked.correct, fallSeconds(level, falls));
   showCount();
 }
 
@@ -206,6 +218,11 @@ settings.querySelector('.pace').append(
 );
 find('.gear').addEventListener('click', () => {
   sky.stop();
+  // A kid who picks Slow and sees no change should know why.
+  const chosen = SKILLS.filter((each) => isSet(each.skill, grownUps)).map((each) => each.name);
+  const note = settings.querySelector('.set-for-all');
+  note.hidden = chosen.length === 0;
+  note.textContent = `A grown-up chose the speed for ${chosen.join(', ')}.`;
   settings.showModal();
 });
 settings.querySelector('.done').addEventListener('click', () => settings.close());
@@ -214,6 +231,8 @@ settings.addEventListener('close', () => {
 });
 
 if (jamma) {
+  askTheGrownUps();
+  settings.querySelector('.grown-ups').hidden = false;
   find('.new').addEventListener('click', pickSkill);
   find('.just-play').addEventListener('click', () => startOrContinue(null));
   find('.stop').hidden = false;
