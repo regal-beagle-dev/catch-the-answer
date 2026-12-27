@@ -35,7 +35,17 @@ let grownUps = {};
 function askTheGrownUps() {
   jamma?.settings?.().then((set) => {
     grownUps = set ?? {};
+    paceTheSky();
   });
+}
+
+// How long a star takes to fall now: by the level, and by the pace a grown-up or the
+// player chose.
+const fallNow = () => fallSeconds(level, timesAsLong(paceFor(skill, grownUps)));
+
+// A pace that changes while stars are falling is felt at once, not at the next question.
+function paceTheSky() {
+  if (main.dataset.screen === 'play') sky.pace(fallNow());
 }
 
 const sky = new Sky(find('.sky'), {
@@ -79,8 +89,7 @@ function nextQuestion() {
   find('.question').textContent = `${asked.question} = ?`;
   // What is falling, left to right, for anything that can't see the canvas.
   find('.sky').dataset.falling = asked.choices.join(' ');
-  const falls = timesAsLong(paceFor(skill, grownUps));
-  sky.drop(asked.choices, asked.correct, fallSeconds(level, falls));
+  sky.drop(asked.choices, asked.correct, fallNow());
   showCount();
 }
 
@@ -227,6 +236,7 @@ find('.gear').addEventListener('click', () => {
 });
 settings.querySelector('.done').addEventListener('click', () => settings.close());
 settings.addEventListener('close', () => {
+  paceTheSky();
   if (main.dataset.screen === 'play') sky.start();
 });
 

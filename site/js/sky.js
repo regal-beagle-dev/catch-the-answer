@@ -67,7 +67,7 @@ export class Sky {
   /** Drops the choices, left to right, each taking this many seconds to reach the ground. */
   drop(choices, correct, seconds) {
     const order = choices.map((_, at) => at).sort(() => Math.random() - 0.5);
-    this.speed = (GROUND + STAR) / seconds;
+    this.pace(seconds);
     this.stars = choices.map((choice, lane) => ({
       choice,
       right: choice === correct,
@@ -75,6 +75,11 @@ export class Sky {
       y: -STAR - order[lane] * HEAD_START,
       sentFor: false,
     }));
+  }
+
+  /** How long a star takes from the top to the ground. What is falling goes on from where it is. */
+  pace(seconds) {
+    this.speed = (GROUND + STAR) / seconds;
   }
 
   clear() {

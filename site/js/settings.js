@@ -6,10 +6,11 @@
 // of the arcade's settings for this game, one for each thing to practice, and where they
 // have chosen a pace it is the pace, whatever the player set.
 
+// Far enough apart to be seen at a glance: fast is twice as fast as normal.
 export const PACES = [
-  { pace: 'slow', name: 'Slow', times: 1.4 },
+  { pace: 'slow', name: 'Slow', times: 1.5 },
   { pace: 'normal', name: 'Normal', times: 1 },
-  { pace: 'fast', name: 'Fast', times: 0.65 },
+  { pace: 'fast', name: 'Fast', times: 0.5 },
 ];
 
 const KEPT_AS = 'catch-the-answer:pace';

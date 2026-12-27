@@ -52,9 +52,10 @@ test('a browser that keeps nothing plays at the usual pace, and nothing throws',
 });
 
 test('slow takes longer to fall than normal, and fast takes less', () => {
-  assert.ok(timesAsLong('slow') > 1);
+  assert.ok(timesAsLong('slow') >= 1.5);
   assert.equal(timesAsLong('normal'), 1);
-  assert.ok(timesAsLong('fast') < 1);
+  // Fast is at least twice as fast, so nobody has to wonder whether it did anything.
+  assert.ok(timesAsLong('fast') <= 0.5);
   assert.equal(timesAsLong('warp'), 1);
   assert.deepEqual(PACES.map((each) => each.pace), ['slow', 'normal', 'fast']);
 });
