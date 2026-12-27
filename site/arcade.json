@@ -1,5 +1,31 @@
 {
   "title": "Catch the Answer",
   "picture": "picture.svg",
-  "awards": [{ "item": "eyes.star-glasses", "for": "Win a level" }]
+  "awards": [{ "item": "eyes.star-glasses", "for": "Win a level" }],
+  "settings": [
+    {
+      "key": "speed.add",
+      "name": "Adding: how fast the stars fall",
+      "choices": ["player's choice", "slow", "normal", "fast"],
+      "default": "player's choice"
+    },
+    {
+      "key": "speed.subtract",
+      "name": "Subtracting: how fast the stars fall",
+      "choices": ["player's choice", "slow", "normal", "fast"],
+      "default": "player's choice"
+    },
+    {
+      "key": "speed.multiply",
+      "name": "Multiplying: how fast the stars fall",
+      "choices": ["player's choice", "slow", "normal", "fast"],
+      "default": "player's choice"
+    },
+    {
+      "key": "speed.divide",
+      "name": "Dividing: how fast the stars fall",
+      "choices": ["player's choice", "slow", "normal", "fast"],
+      "default": "player's choice"
+    }
+  ]
 }

@@ -1,7 +1,10 @@
-// What a player has set on this device: how fast the stars fall.
+// How fast the stars fall: what a player has set on this device, and what a grown-up has
+// set for everyone.
 //
-// It is kept in the browser, not in the arcade: it belongs to the computer a kid is
-// sitting at, and the youngest and the oldest may share one.
+// A player's choice is kept in the browser, not in the arcade: it belongs to the computer
+// a kid is sitting at, and the youngest and the oldest may share one. A grown-up's is one
+// of the arcade's settings for this game, one for each thing to practice, and where they
+// have chosen a pace it is the pace, whatever the player set.
 
 export const PACES = [
   { pace: 'slow', name: 'Slow', times: 1.4 },
@@ -32,6 +35,19 @@ export function keepPace(chosen, kept = globalThis.localStorage) {
     // A browser that keeps nothing plays at the usual pace next time.
   }
 }
+
+/** What a grown-up's setting says when they leave the pace to the player. */
+export const UP_TO_THE_PLAYER = "player's choice";
+
+/** The arcade's setting for one skill: `math.divide` is under `speed.divide`. */
+export const speedKey = (skill) => `speed.${skill.split('.').pop()}`;
+
+/** Whether a grown-up has chosen the pace for this skill. */
+export const isSet = (skill, grownUps) => known(grownUps?.[speedKey(skill)]);
+
+/** The pace a skill is played at: the grown-up's if they chose one, or else the player's. */
+export const paceFor = (skill, grownUps, kept = globalThis.localStorage) =>
+  isSet(skill, grownUps) ? grownUps[speedKey(skill)] : pace(kept);
 
 /** How many times as long a star takes to fall at this pace. */
 export const timesAsLong = (chosen) =>
