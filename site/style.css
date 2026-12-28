@@ -116,13 +116,22 @@ button:focus-visible, a:focus-visible { outline: 4px solid var(--ink); outline-o
 
 /* The sky keeps its shape, and is never taller than leaves room for the question above it,
    so nothing has to be scrolled to while answers are falling. */
+/* The sky is as big as the window allows with everything else still on screen: the
+   question above it, and Settings, Stop and the way back below. On a short screen the
+   line that says how to play makes room, since Settings says it too. */
+.how { display: none; }
 .sky {
-  width: min(100%, (100dvh - 17rem) * 0.75);
+  width: min(100%, (100dvh - 21.5rem) * 0.75);
   min-width: min(100%, 15rem);
   aspect-ratio: 3 / 4;
   justify-self: center;
   border-radius: 1.4rem;
   touch-action: none;
+}
+
+@media (min-height: 56rem) {
+  .how { display: block; }
+  .sky { width: min(100%, (100dvh - 27.5rem) * 0.75); }
 }
 
 .result { font-size: 2rem; }

@@ -39,6 +39,18 @@ function askTheGrownUps() {
   });
 }
 
+// The arcade's math facts for whoever is playing: which skills they practice, and the
+// questions, which every math game asks the same way. An arcade that doesn't have them
+// yet, and anywhere that isn't the arcade, leaves the game asking its own.
+let math;
+async function learnTheFacts() {
+  math = (await jamma?.math?.()) ?? undefined;
+  return math;
+}
+
+// What can be practiced: the arcade's skills for this player, or the game's own four.
+const skillsNow = () => math?.skills ?? SKILLS;
+
 // How long a star takes to fall now: by the level, and by the pace a grown-up or the
 // player chose.
 const fallNow = () => fallSeconds(level, timesAsLong(paceFor(skill, grownUps)));
@@ -76,6 +88,8 @@ function play(chosen, from) {
   level = from;
   round = new Round(level);
   askTheGrownUps();
+  // Not waited for: this round asks from the facts it has, and the next from the newest.
+  learnTheFacts();
   run = jamma?.start({ version: VERSION });
   run?.level(levelName(level), 'started');
   sky.clear();
@@ -84,8 +98,11 @@ function play(chosen, from) {
 }
 
 function nextQuestion() {
-  asked = ask(skill, level);
-  question = run?.ask(asked);
+  // The arcade's facts decide the numbers, and the level only how fast they fall. Without
+  // them the game asks its own, which grow with the level.
+  asked = math?.ask(skill) ?? ask(skill, level);
+  // How long they have is what a fast answer's bonus goes by.
+  question = run?.ask({ ...asked, seconds: fallNow() });
   find('.question').textContent = `${asked.question} = ?`;
   // What is falling, left to right, for anything that can't see the canvas.
   find('.sky').dataset.falling = asked.choices.join(' ');
@@ -138,9 +155,10 @@ function finish() {
   show('over');
 }
 
-function pickSkill() {
+async function pickSkill() {
+  await learnTheFacts();
   find('.skills').replaceChildren(
-    ...SKILLS.map(({ skill: each, sign, name }) => {
+    ...skillsNow().map(({ skill: each, sign, name }) => {
       const button = document.createElement('button');
       button.type = 'button';
       const mark = document.createElement('span');
@@ -181,7 +199,11 @@ async function whoIsPlaying() {
 async function startOrContinue(player) {
   if (player) await jamma.pick(player.id);
   sky.wear(await pictureOf(player));
-  const saved = readSave(await jamma.load());
+  const [kept] = await Promise.all([jamma.load(), learnTheFacts()]);
+  // A skill a grown-up has since turned off for them is not carried on with.
+  const saved = [readSave(kept)].find(
+    (save) => save && skillsNow().some((each) => each.skill === save.skill),
+  );
 
   find('.who').textContent = player ? `Playing as ${player.nickname}` : '';
   find('.continue').hidden = !saved;

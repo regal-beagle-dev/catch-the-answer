@@ -18,9 +18,10 @@ and catch it.
   set, and Settings says so.
 - **A round** is ten questions and three hearts. A wrong catch costs a heart and the
   question goes on. Letting the right answer reach the ground costs one too.
-- **Four things to practice:** adding, subtracting, multiplying and dividing. Each starts small
-  at level 1, and a won round opens the next level, where the numbers grow and the stars
-  fall faster.
+- **Four things to practice:** adding, subtracting, multiplying and dividing. A won round
+  opens the next level, where the stars fall faster.
+- **Everything is on one screen while playing:** the question, the sky, and Settings, Stop
+  and the way back under it. On a short screen the line that says how to play makes room.
 - **The wrong answers are real mistakes:** one more or one less, the next number in the
   times table, the sum where the product was asked for. So what a player catches by
   mistake says what they are mixing up.
@@ -35,6 +36,13 @@ tells every game to:
   one starts a session. Then it offers **Start new**, and **Continue** when that player has
   a save.
 - **The player on the ground is the player's own avatar**, from `jamma.avatarUrl`.
+- **The arcade says what is asked.** The game asks `jamma.math()` for the facts whoever is
+  playing practices, as a grown-up set them: it offers only the skills that are on for
+  them, and every question comes from `math.ask`. So the numbers are the player's own, and
+  a level only makes the stars faster. An arcade without it, and anywhere outside the
+  arcade, leaves the game asking its own questions, which grow with the level as before.
+- **A fast answer can pay more.** Each question says how long its stars take to fall, as
+  `seconds`, and the arcade pays a bonus by the seconds that were left.
 - **One round is one run.** It reports the level as started, each question as it falls,
   every catch as a pick and a star that lands as time running out, then the level as passed
   or failed. It finishes `won` or `lost`, with the score and how many were right, wrong
@@ -81,9 +89,7 @@ npm test
 
 ## Release it
 
-Set the version in `site/js/version.js`, merge, then push the same tag. GitHub Actions
-checks the two match and publishes `ghcr.io/regal-beagle-dev/catch-the-answer:<tag>`.
-
-```sh
-git tag v1.3.1 && git push origin v1.3.1
-```
+Merging to `main` is the release. Set the version in `site/js/version.js` in the pull
+request that should ship. When `main` gets a version that has no tag yet, GitHub Actions
+publishes `ghcr.io/regal-beagle-dev/catch-the-answer:<version>` and tags the commit it
+built. A merge that leaves the version alone publishes nothing.
