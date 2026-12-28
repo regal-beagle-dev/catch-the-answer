@@ -10,8 +10,9 @@ and catch it.
   every star. A star that was sent for only rushes while the player is under it, so it
   never lands before they get there.
 - **Settings**, on every screen: stars that fall slow, normal or fast, kept on that
-  computer; how to play; and the way back to the arcade. Fast is twice as fast as normal,
-  and a change is felt at once, by the stars already falling.
+  computer, and how to play. Fast is twice as fast as normal, and a change is felt at
+  once, by the stars already falling.
+- **"Back to the arcade"** is under every screen, the menu included.
 - **A grown-up can choose the speed for everyone**, one thing to practice at a time, on
   the arcade's page for grown-ups. Where they have, that is the speed, whatever a player
   set, and Settings says so.

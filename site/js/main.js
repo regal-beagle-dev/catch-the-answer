@@ -209,8 +209,8 @@ async function pictureOf(player) {
 
 find('.other').addEventListener('click', pickSkill);
 
-// Settings: how fast the stars fall, how to play, and the way back to the arcade. The game
-// holds still while they are open.
+// Settings: how fast the stars fall and how to play. The game holds still while they are
+// open. The way back to the arcade is under every screen, in the page itself.
 const settings = document.querySelector('.settings');
 settings.querySelector('.pace').append(
   ...PACES.map(({ pace: each, name }) => {
