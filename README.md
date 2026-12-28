@@ -10,7 +10,9 @@ and catch it.
   every star. A star that was sent for only rushes while the player is under it, so it
   never lands before they get there.
 - **Settings**, on every screen: stars that fall slow, normal or fast, kept on that
-  computer; how to play; and the way back to the arcade.
+  computer, and how to play. Fast is twice as fast as normal, and a change is felt at
+  once, by the stars already falling.
+- **"Back to the arcade"** is under every screen, the menu included.
 - **A grown-up can choose the speed for everyone**, one thing to practice at a time, on
   the arcade's page for grown-ups. Where they have, that is the speed, whatever a player
   set, and Settings says so.
@@ -83,5 +85,5 @@ Set the version in `site/js/version.js`, merge, then push the same tag. GitHub A
 checks the two match and publishes `ghcr.io/regal-beagle-dev/catch-the-answer:<tag>`.
 
 ```sh
-git tag v1.3.0 && git push origin v1.3.0
+git tag v1.3.1 && git push origin v1.3.1
 ```
