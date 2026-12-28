@@ -51,9 +51,16 @@ async function learnTheFacts() {
 // What can be practiced: the arcade's skills for this player, or the game's own four.
 const skillsNow = () => math?.skills ?? SKILLS;
 
+// A player with the clock turned off, in the arcade, is never hurried: every star falls at
+// the slowest pace of the first level, whatever the level and whoever chose a pace.
+const unhurried = () => math?.clock === false;
+
 // How long a star takes to fall now: by the level, and by the pace a grown-up or the
 // player chose.
-const fallNow = () => fallSeconds(level, timesAsLong(paceFor(skill, grownUps)));
+const fallNow = () =>
+  unhurried()
+    ? fallSeconds(1, timesAsLong('slow'))
+    : fallSeconds(level, timesAsLong(paceFor(skill, grownUps)));
 
 // A pace that changes while stars are falling is felt at once, not at the next question.
 function paceTheSky() {
@@ -101,9 +108,13 @@ function nextQuestion() {
   // The arcade's facts decide the numbers, and the level only how fast they fall. Without
   // them the game asks its own, which grow with the level.
   asked = math?.ask(skill) ?? ask(skill, level);
-  // How long they have is what a fast answer's bonus goes by.
-  question = run?.ask({ ...asked, seconds: fallNow() });
-  find('.question').textContent = `${asked.question} = ?`;
+  // How long they have is what a fast answer's bonus goes by. With the clock off there is
+  // no time to beat, so none is given.
+  question = run?.ask(unhurried() ? asked : { ...asked, seconds: fallNow() });
+  // Dots to count are the whole question. A sum is asked for what it makes.
+  find('.question').textContent = asked.count ? asked.question : `${asked.question} = ?`;
+  // Read aloud, for a player a grown-up turned that on for.
+  math?.say?.(asked);
   // What is falling, left to right, for anything that can't see the canvas.
   find('.sky').dataset.falling = asked.choices.join(' ');
   sky.drop(asked.choices, asked.correct, fallNow());

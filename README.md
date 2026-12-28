@@ -43,6 +43,9 @@ tells every game to:
   arcade, leaves the game asking its own questions, which grow with the level as before.
 - **A fast answer can pay more.** Each question says how long its stars take to fall, as
   `seconds`, and the arcade pays a bonus by the seconds that were left.
+- **It follows how a grown-up says a kid is asked.** With the clock off for a player the
+  stars always fall at the slowest pace and no time is given. A question is read aloud
+  for a player who has that on, and counting shows dots to count.
 - **One round is one run.** It reports the level as started, each question as it falls,
   every catch as a pick and a star that lands as time running out, then the level as passed
   or failed. It finishes `won` or `lost`, with the score and how many were right, wrong
